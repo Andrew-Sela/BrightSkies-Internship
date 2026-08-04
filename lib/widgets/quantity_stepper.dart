@@ -20,16 +20,17 @@ class QuantityStepper extends StatelessWidget {
             onPressed: () {
               context.read<ShopBloc>().add(IncrementQuantity(productId));
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+            child: const Text(
+              'Add to Cart',
+              style: TextStyle(color: Colors.white),
             ),
-            child: const Text('Add to Cart'),
           );
         }
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.blue,
+            color: Colors.black,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Row(

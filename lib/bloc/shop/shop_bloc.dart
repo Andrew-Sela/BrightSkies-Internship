@@ -1,49 +1,28 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../models/product.dart';
+import '../../data/repository/product_repository.dart';
 import 'shop_event.dart';
 import 'shop_state.dart';
 
 class ShopBloc extends Bloc<ShopEvent, ShopState> {
-  ShopBloc() : super(ShopState(products: [], cartQuantities: {})) {
+  final ProductRepository repository;
+
+  ShopBloc({required this.repository}) : super(ShopState.initial()) {
     on<LoadProducts>(_onLoadProducts);
     on<IncrementQuantity>(_onIncrementQuantity);
     on<DecrementQuantity>(_onDecrementQuantity);
   }
 
-  void _onLoadProducts(LoadProducts event, Emitter<ShopState> emit) {
-    final initialProducts = [
-      const Product(
-        id: 1,
-        name: 'Nike Air Max Pulse',
-        description: "Men's Running Shoes",
-        price: 159.99,
-        imageUrl: 'assets/images/shoe_1.webp',
-        discountPercent: 20,
-      ),
-      const Product(
-        id: 2,
-        name: 'Adidas Ultraboost',
-        description: "Women's Training Shoes",
-        price: 189.99,
-        imageUrl: 'assets/images/shoe_2.webp',
-      ),
-      const Product(
-        id: 3,
-        name: 'Puma RS-X',
-        description: "Unisex Casual Sneakers",
-        price: 129.99,
-        imageUrl: 'assets/images/shoe_3.webp',
-        discountPercent: 15,
-      ),
-      const Product(
-        id: 4,
-        name: 'New Balance 550',
-        description: "Retro Basketball Shoes",
-        price: 149.99,
-        imageUrl: 'assets/images/shoe_4.webp',
-      ),
-    ];
-    emit(state.copyWith(products: initialProducts));
+  void _onLoadProducts(LoadProducts event, Emitter<ShopState> emit) async {
+    emit(state.copyWith(status: ShopStatus.loading));
+    try {
+      final products = await repository.getProducts(limit: 20);
+      emit(state.copyWith(status: ShopStatus.loaded, products: products));
+    } catch (e) {
+      emit(state.copyWith(
+        status: ShopStatus.error,
+        errorMessage: e.toString(),
+      ));
+    }
   }
 
   void _onIncrementQuantity(IncrementQuantity event, Emitter<ShopState> emit) {

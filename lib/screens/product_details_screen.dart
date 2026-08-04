@@ -14,11 +14,19 @@ class ProductDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(
+            Image.network(
               product.imageUrl,
               width: double.infinity,
               height: 300,
               fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: double.infinity,
+                  height: 300,
+                  color: Colors.grey[200],
+                  child: const Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+                );
+              },
             ),
             Padding(
               padding: const EdgeInsets.all(16),

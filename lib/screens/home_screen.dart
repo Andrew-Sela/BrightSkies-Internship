@@ -4,6 +4,7 @@ import '../widgets/product_card.dart';
 import '../widgets/banner_slider.dart';
 import '../bloc/shop/shop_bloc.dart';
 import '../bloc/shop/shop_state.dart';
+import '../bloc/shop/shop_event.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -11,9 +12,40 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Products')),
+      appBar: AppBar(
+        title: const Text('Products', style: TextStyle(fontSize: 32)),
+      ),
       body: BlocBuilder<ShopBloc, ShopState>(
         builder: (context, state) {
+          if (state.status == ShopStatus.loading ||
+              state.status == ShopStatus.initial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state.status == ShopStatus.error) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 12),
+                  Text(
+                    state.errorMessage ?? 'Something went wrong',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<ShopBloc>().add(LoadProducts());
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+
           return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,12 +63,12 @@ class HomeScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     'Best Products',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 300,
+                  height: 360,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -58,7 +90,7 @@ class HomeScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     'New collection',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -71,7 +103,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 0.63,
+                    childAspectRatio: 0.5,
                   ),
                   itemBuilder: (context, index) {
                     return ProductCard(product: state.products[index]);

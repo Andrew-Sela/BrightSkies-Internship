@@ -41,11 +41,23 @@ class ProductCard extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(12),
                   ),
-                  child: Image.asset(
+                  child: Image.network(
                     product.imageUrl,
-                    height: 150,
+                    height: 200,
                     width: double.infinity,
                     fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return const Center(child: CircularProgressIndicator());
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: double.infinity,
+                        height: 200,
+                        color: Colors.grey[200],
+                        child: const Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+                      );
+                    },
                   ),
                 ),
                 if (product.discountPercent > 0)
@@ -75,18 +87,6 @@ class ProductCard extends StatelessWidget {
                   right: 8,
                   child: FavoriteButton(productId: product.id),
                 ),
-                Positioned(
-                  top: 8,
-                  right: 36,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.share, size: 18, color: Colors.black),
-                  ),
-                ),
               ],
             ),
             Padding(
@@ -100,7 +100,7 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: 18,
                       color: Colors.black87,
                     ),
                   ),
@@ -111,7 +111,7 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: 16,
                       color: Colors.grey[600],
                     ),
                   ),
@@ -120,12 +120,12 @@ class ProductCard extends StatelessWidget {
                     '\$${product.price.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: 16,
                       color: Colors.blue[600],
                     ),
                   ),
                   const SizedBox(height: 8),
-                  QuantityStepper(productId: product.id),
+                  Center(child: QuantityStepper(productId: product.id)),
                 ],
               ),
             ),

@@ -19,14 +19,14 @@ class FavoriteButton extends StatelessWidget {
             context.read<FavoritesBloc>().add(ToggleFavorite(productId));
           },
           child: Container(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
             ),
             child: Icon(
               isFavorite ? Icons.favorite : Icons.favorite_border,
-              size: 18,
+              size: 24,
               color: Colors.red,
             ),
           ),
